@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="จ่ายบิล">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>จ่ายบิล</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--tx:#14181f;--mut:#6b7380;--line:#e4e7ec;--pri:#0f766e;--pri2:#ccfbf1;--ok:#15803d;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#dc2626;--badbg:#fee2e2}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--tx:#e6edf3;--mut:#8b949e;--line:#30363d;--pri:#14b8a6;--pri2:#134e4a;--ok:#4ade80;--okbg:#12361f;--warn:#fbbf24;--warnbg:#3a2a07;--bad:#f87171;--badbg:#3b1010}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:4px;padding:8px 10px;max-width:640px;margin:0 auto}
+#mlab{flex:1;text-align:center;font-weight:800;font-size:19px}
+.ib{width:42px;height:42px;border-radius:12px;font-size:22px;display:grid;place-items:center}
+.ib:active{background:var(--line)}
+main{padding:0 14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px #0000000f}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mut{color:var(--mut);font-size:13px}
+.big{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .4s}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.grid3 b{display:block;font-size:15px;margin-top:2px}
+.alert{border-left:4px solid var(--warn);background:var(--warnbg);font-size:14px}
+.alert.bad{border-color:var(--bad);background:var(--badbg)}
+.alert div+div{margin-top:4px}
+.sec-t{font-size:13px;color:var(--mut);margin:16px 4px 8px;font-weight:600}
+.bill{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--pri2);display:grid;place-items:center;font-size:22px;flex:none}
+.bill .mid{flex:1;min-width:0}
+.bill .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill .amt{font-weight:700;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;margin-top:3px;font-weight:600}
+.t-paid{background:var(--okbg);color:var(--ok)}.t-over{background:var(--badbg);color:var(--bad)}.t-soon{background:var(--warnbg);color:var(--warn)}.t-wait{background:var(--line);color:var(--mut)}
+.paid .nm,.paid .amt{opacity:.6}
+.fab{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--pri);color:#fff;font-size:32px;box-shadow:0 6px 18px #0f766e66;z-index:6}
+.bg{position:fixed;inset:0;background:#0008;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.bg.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sheet h3{margin:0 0 4px;font-size:19px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:16px;-webkit-appearance:none;appearance:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;margin-top:12px;text-align:center}
+.btn.sec{background:var(--line);color:var(--tx)}
+.btn.dng{background:var(--badbg);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{padding:7px 12px;border-radius:20px;background:var(--line);font-weight:600;font-size:14px}
+.chip.on{background:var(--pri);color:#fff}
+.slip{display:block;width:100%;max-height:330px;object-fit:contain;border-radius:12px;background:var(--bg);margin-top:10px}
+.res{padding:12px;border-radius:12px;margin-top:10px;font-weight:600;font-size:15px}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.warn{background:var(--warnbg);color:var(--warn)}.res.bad{background:var(--badbg);color:var(--bad)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}.chk input{width:22px;height:22px;-webkit-appearance:checkbox;appearance:auto}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111d;color:#fff;padding:10px 18px;border-radius:12px;z-index:60;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:34px 10px;color:var(--mut)}
+.viewer{position:fixed;inset:0;background:#000;z-index:70;display:none;align-items:center;justify-content:center}
+.viewer.on{display:flex}.viewer img{max-width:100%;max-height:100%}
+.list-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.hint{font-size:13px;color:var(--mut);line-height:1.5;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="prev" aria-label="เดือนก่อน">‹</button>
+  <button id="mlab" title="กลับเดือนปัจจุบัน"></button>
+  <button class="ib" id="next" aria-label="เดือนถัดไป">›</button>
+  <button class="ib" id="setb" aria-label="ตั้งค่า">⚙️</button>
+</header>
+<main>
+  <div id="alerts"></div>
+  <div id="sum"></div>
+  <div id="list"></div>
+</main>
+<button class="fab" id="fab" aria-label="เพิ่มรายการ">+</button>
+<div class="bg" id="bg"><div class="sheet" id="sheet"></div></div>
+<div class="viewer" id="viewer"><img id="vimg" alt=""></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="ifile" accept="application/json,.json" hidden>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const CATS={home:['🏠','บ้าน/ที่พัก'],util:['💡','น้ำ ไฟ เน็ต โทรศัพท์'],loan:['🚗','ผ่อน/สินเชื่อ'],card:['💳','บัตรเครดิต'],ins:['🛡️','ประกัน'],sub:['📺','สมาชิกรายเดือน'],edu:['🎓','การศึกษา'],other:['📌','อื่นๆ']};
+const THM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const THS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const pad=n=>String(n).padStart(2,'0');
+const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const ymLabel=ym=>{const[y,m]=ym.split('-').map(Number);return THM[m-1]+' '+(y+543)};
+const addYm=(ym,k)=>{const[y,m]=ym.split('-').map(Number);return ymOf(new Date(y,m-1+k,1))};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dueDate=(ym,day)=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,Math.min(day,new Date(y,m,0).getDate()))};
+const fdate=d=>d.getDate()+' '+THS[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2);
+const money=n=>(+n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* ---------- storage (IndexedDB, อยู่ในเครื่องเท่านั้น) ---------- */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('billpay',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('slips')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(store,mode,fn){const db=await dbp;return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const q=fn(tx.objectStore(store));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})}
+const get=(s,k)=>idb(s,'readonly',o=>o.get(k));
+const put=(s,k,v)=>idb(s,'readwrite',o=>o.put(v,k));
+const del=(s,k)=>idb(s,'readwrite',o=>o.delete(k));
+const allKeys=s=>idb(s,'readonly',o=>o.getAllKeys());
+navigator.storage?.persist?.();
+
+let S=await get('kv','state')||{bills:[],pay:{},hashes:{},set:{remind:3}};
+S.hashes??={};S.set??={remind:3};
+const save=()=>put('kv','state',S);
+let cur=ymOf(new Date());
+
+const billsOf=ym=>S.bills.filter(b=>b.active!==false&&(!b.start||b.start<=ym)&&(!b.end||ym<=b.end));
+function st(b,ym){
+  const p=(S.pay[ym]||{})[b.id]; if(p) return{k:'paid',p};
+  const d=dueDate(ym,b.day),diff=Math.round((d-today0())/864e5);
+  return{k:diff<0?'over':diff<=S.set.remind?'soon':'wait',diff,d};
+}
+const tagOf=s=>s.k==='paid'?`<span class="tag t-paid">✓ ชำระแล้ว</span>`
+  :s.k==='over'?`<span class="tag t-over">เลยกำหนด ${-s.diff} วัน</span>`
+  :s.k==='soon'?`<span class="tag t-soon">${s.diff===0?'ครบกำหนดวันนี้':'อีก '+s.diff+' วัน'}</span>`
+  :`<span class="tag t-wait">ครบ ${fdate(s.d)}</span>`;
+
+/* ---------- main render ---------- */
+function collectAlerts(){
+  const now=ymOf(new Date()),out=[];
+  for(const ym of [addYm(now,-2),addYm(now,-1),now,addYm(now,1)])
+    for(const b of billsOf(ym)){const s=st(b,ym);if(s.k==='over'||s.k==='soon')out.push({b,s,ym})}
+  return out;
+}
+function render(){
+  $('#mlab').textContent=ymLabel(cur)+(cur===ymOf(new Date())?'':' ↺');
+  const al=collectAlerts();
+  navigator.setAppBadge?.(al.length).catch?.(()=>{});
+  $('#alerts').innerHTML=al.length?`<div class="card alert ${al.some(a=>a.s.k==='over')?'bad':''}">
+    <div><b>🔔 ต้องชำระ ${al.length} รายการ</b></div>
+    ${al.map(a=>`<div>${a.s.k==='over'?'🔴':'🟡'} ${esc(a.b.name)} · ${money(a.b.amt)} บาท — ${a.s.k==='over'?'เลยกำหนด '+(-a.s.diff)+' วัน':a.s.diff===0?'ครบกำหนดวันนี้':'ครบกำหนดอีก '+a.s.diff+' วัน'} <span class="mut">(${fdate(a.s.d)})</span></div>`).join('')}</div>`:'';
+
+  const rows=billsOf(cur).map(b=>{const s=st(b,cur);return{b,s,exp:s.p?s.p.amt:+b.amt||0}});
+  const tot=rows.reduce((a,r)=>a+r.exp,0),paid=rows.filter(r=>r.s.p).reduce((a,r)=>a+r.s.p.amt,0),np=rows.filter(r=>r.s.p).length;
+  const pct=tot?Math.min(100,paid/tot*100):0;
+  $('#sum').innerHTML=rows.length?`<div class="card">
+    <div class="mut">ยอดค้างชำระเดือนนี้</div>
+    <div class="row"><div class="big">${money(Math.max(0,tot-paid))} ฿</div><div class="mut">${np}/${rows.length} รายการ</div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="grid3"><div><span class="mut">ทั้งหมด</span><b>${money(tot)}</b></div><div><span class="mut">จ่ายแล้ว</span><b style="color:var(--ok)">${money(paid)}</b></div><div><span class="mut">คงเหลือ</span><b style="color:${tot-paid>0?'var(--bad)':'var(--ok)'}">${money(Math.max(0,tot-paid))}</b></div></div>
+  </div>`:'';
+
+  const order={over:0,soon:1,wait:2,paid:3};
+  rows.sort((a,b)=>order[a.s.k]-order[b.s.k]||a.b.day-b.b.day);
+  const un=rows.filter(r=>!r.s.p),pd=rows.filter(r=>r.s.p);
+  const item=r=>`<div class="card ${r.s.p?'paid':''}"><button class="bill" data-id="${r.b.id}">
+    <div class="ico">${CATS[r.b.cat]?.[0]||'📌'}</div>
+    <div class="mid"><div class="nm">${esc(r.b.name)}</div>${tagOf(r.s)}</div>
+    <div class="amt">${r.b.var&&!r.s.p?'~':''}${money(r.exp)}<div class="mut" style="font-weight:400">${r.s.p?'📎 '+fdate(new Date(r.s.p.at)):'วันที่ '+r.b.day}</div></div>
+  </button></div>`;
+  $('#list').innerHTML=!S.bills.length?`<div class="empty"><div style="font-size:46px">🧾</div><p><b>ยังไม่มีรายการค่าใช้จ่าย</b></p><p>กดปุ่ม + เพื่อเพิ่มค่าใช้จ่ายรายเดือน เช่น ค่าไฟ ค่าเน็ต ค่าผ่อนรถ</p>${isStandalone()?'':'<p class="hint">ติดตั้งเป็นแอป: เปิดใน Safari → ปุ่มแชร์ → “เพิ่มไปยังหน้าจอโฮม”</p>'}</div>`
+    :!rows.length?`<div class="empty">ไม่มีรายการที่ต้องชำระใน${ymLabel(cur)}</div>`
+    :(un.length?`<div class="sec-t">ยังไม่ชำระ (${un.length})</div>`+un.map(item).join(''):'')
+     +(pd.length?`<div class="sec-t">ชำระแล้ว (${pd.length})</div>`+pd.map(item).join(''):'');
+}
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+
+$('#list').onclick=e=>{const b=e.target.closest('.bill');if(b)openPay(b.dataset.id)};
+$('#prev').onclick=()=>{cur=addYm(cur,-1);render()};
+$('#next').onclick=()=>{cur=addYm(cur,1);render()};
+$('#mlab').onclick=()=>{cur=ymOf(new Date());render()};
+$('#fab').onclick=()=>openBill();
+$('#setb').onclick=()=>openSettings();
+
+/* ---------- sheet helpers ---------- */
+function openSheet(html,onclick){const s=$('#sheet');s.innerHTML=html;s.onclick=e=>{const a=e.target.closest('[data-act]');if(a)onclick(a.dataset.act,a,e)};$('#bg').classList.add('on');s.scrollTop=0}
+const closeSheet=()=>$('#bg').classList.remove('on');
+$('#bg').onclick=e=>{if(e.target.id==='bg')closeSheet()};
+const viewImg=src=>{$('#vimg').src=src;$('#viewer').classList.add('on')};
+$('#viewer').onclick=()=>$('#viewer').classList.remove('on');
+const pickFile=(el,fn)=>{el.value='';el.onchange=()=>el.files[0]&&fn(el.files[0]);el.click()};
+
+/* ---------- เพิ่ม/แก้ไข รายการ ---------- */
+function openBill(id){
+  const b=id?S.bills.find(x=>x.id===id):{name:'',amt:'',day:new Date().getDate(),cat:'util',var:false,note:'',active:true,start:cur,n:''};
+  openSheet(`<h3>${id?'แก้ไขรายการ':'เพิ่มรายการค่าใช้จ่าย'}</h3>
+    <label class="f">ชื่อรายการ</label><input id="b_name" value="${esc(b.name)}" placeholder="เช่น ค่าไฟ, ค่าผ่อนรถ">
+    <div class="two"><div><label class="f">ยอดต่อเดือน (บาท)</label><input id="b_amt" type="number" inputmode="decimal" step="0.01" value="${b.amt}"></div>
+    <div><label class="f">ชำระทุกวันที่</label><input id="b_day" type="number" inputmode="numeric" min="1" max="31" value="${b.day}"></div></div>
+    <label class="chk"><input type="checkbox" id="b_var" ${b.var?'checked':''}> ยอดไม่คงที่ (เช่น ค่าไฟ ค่าน้ำ) — ใช้ยอดจากสลิป</label>
+    <label class="f">หมวด</label><select id="b_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${k===b.cat?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select>
+    <div class="two"><div><label class="f">เริ่มเดือน</label><input id="b_start" type="month" value="${b.start||cur}"></div>
+    <div><label class="f">จำนวนงวด (ว่าง = ไม่จำกัด)</label><input id="b_n" type="number" inputmode="numeric" min="1" value="${b.n||''}"></div></div>
+    <label class="f">หมายเหตุ / ช่องทางจ่าย (เลขบัญชี, Ref.)</label><textarea id="b_note" rows="2">${esc(b.note)}</textarea>
+    ${id?`<label class="chk"><input type="checkbox" id="b_act" ${b.active!==false?'checked':''}> ใช้งานอยู่ (ปิดไว้ = ซ่อนจากทุกเดือน)</label>`:''}
+    <button class="btn" data-act="save">บันทึก</button>
+    ${id?'<button class="btn dng" data-act="del">ลบรายการนี้</button>':''}
+    <button class="btn sec" data-act="close">ยกเลิก</button>`,
+  act=>{
+    if(act==='close')return closeSheet();
+    if(act==='del'){if(!confirm(`ลบ “${b.name}” ?\n(ประวัติการชำระที่ผ่านมาจะถูกซ่อนด้วย)`))return;S.bills=S.bills.filter(x=>x.id!==id);save();closeSheet();render();return toast('ลบแล้ว')}
+    const name=$('#b_name').value.trim(),amt=parseFloat($('#b_amt').value),day=parseInt($('#b_day').value),va=$('#b_var').checked;
+    if(!name)return toast('กรุณาใส่ชื่อรายการ');
+    if(!(amt>0)&&!va)return toast('กรุณาใส่ยอดเงิน');
+    if(!(day>=1&&day<=31))return toast('วันที่ต้องอยู่ระหว่าง 1–31');
+    const n=parseInt($('#b_n').value)||'',start=$('#b_start').value||cur;
+    Object.assign(b,{name,amt:amt>0?amt:0,day,var:va,cat:$('#b_cat').value,note:$('#b_note').value.trim(),start,n,end:n?addYm(start,n-1):''});
+    if(id)b.active=$('#b_act').checked;else{b.id=uid();S.bills.push(b)}
+    save();closeSheet();render();toast('บันทึกแล้ว');
+  });
+}
+
+/* ---------- ชำระเงิน / แนบสลิป ---------- */
+function openPay(id){
+  const b=S.bills.find(x=>x.id===id),s=st(b,cur),d=dueDate(cur,b.day);
+  let h=`<div class="row"><div class="row" style="gap:12px;justify-content:flex-start;min-width:0"><div class="ico">${CATS[b.cat]?.[0]||'📌'}</div><div style="min-width:0"><h3>${esc(b.name)}</h3><div class="mut">${ymLabel(cur)} · ครบกำหนด ${fdate(d)}</div></div></div><button class="ib" data-act="edit" aria-label="แก้ไข">✏️</button></div>
+  <div class="card" style="background:var(--bg);margin:14px 0 0;box-shadow:none"><div class="row"><span>ยอดที่ต้องชำระ</span><b style="font-size:20px">${b.var?'~':''}${money(b.amt)} ฿</b></div>${b.note?`<div class="mut" style="margin-top:6px;white-space:pre-wrap">${esc(b.note)}</div>`:''}</div>`;
+  if(s.p){
+    h+=`<div class="res ok">✅ ชำระแล้ว ${money(s.p.amt)} บาท<br><span style="font-weight:400;font-size:13px">เมื่อ ${new Date(s.p.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · ${s.p.how==='auto'?'ตรวจยอดจากสลิปอัตโนมัติ':s.p.slip?'ยืนยันจากสลิป':'บันทึกเอง (ไม่มีสลิป)'}</span></div>
+    ${s.p.slip?'<img class="slip" id="pslip" alt="สลิป" data-act="view">':''}
+    <button class="btn dng" data-act="unpay">ยกเลิกสถานะชำระแล้ว</button>`;
+  }else{
+    h+=`<div style="margin-top:10px">${tagOf(s)}</div>
+    <button class="btn" data-act="slip">📎 แนบสลิปการโอน</button>
+    <div id="ocr"></div>
+    <button class="btn sec" data-act="manual">บันทึกว่าชำระแล้ว (ไม่มีสลิป)</button>`;
+  }
+  openSheet(h,async(act,el)=>{
+    if(act==='edit')return openBill(id);
+    if(act==='view')return viewImg(el.src);
+    if(act==='slip')return pickFile($('#file'),f=>processSlip(b,f));
+    if(act==='manual'){const v=prompt('ยอดที่ชำระ (บาท)',b.amt||'');if(v===null)return;const a=parseFloat(String(v).replace(/,/g,''));if(!(a>0))return toast('ยอดไม่ถูกต้อง');await savePay(b,a,null,null,'manual');return openPay(id)}
+    if(act==='unpay'){if(!confirm('ยกเลิกสถานะชำระแล้ว และลบสลิปของรายการนี้?'))return;const p=S.pay[cur][id];if(p.slip)await del('slips',p.slip);if(p.hash)delete S.hashes[p.hash];delete S.pay[cur][id];await save();render();openPay(id);toast('ยกเลิกแล้ว')}
+  });
+  if(s.p?.slip)get('slips',s.p.slip).then(bl=>{if(bl&&$('#pslip'))$('#pslip').src=URL.createObjectURL(bl)});
+}
+
+async function savePay(b,amt,blob,hash,how){
+  let slip=null;if(blob){slip=uid();await put('slips',slip,blob)}
+  (S.pay[cur]??={})[b.id]={amt:Math.round(amt*100)/100,at:Date.now(),slip,hash,how};
+  if(hash)S.hashes[hash]={ym:cur,id:b.id};
+  await save();render();toast('✅ บันทึกชำระแล้ว');
+}
+
+const loadImg=file=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('เปิดรูปไม่ได้'));i.src=URL.createObjectURL(file)});
+function toCanvas(img,max){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+async function hashFile(f){try{const h=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return 'f'+f.size+'-'+f.lastModified}}
+
+let workerP=null,ocrLog=()=>{};
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('net'));document.head.appendChild(s)});
+function getWorker(){
+  workerP??=(async()=>{
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    return Tesseract.createWorker(['tha','eng'],1,{logger:m=>ocrLog(m)});
+  })().catch(e=>{workerP=null;throw e});
+  return workerP;
+}
+
+/* ดึงตัวเลขเงิน (มีทศนิยม 2 ตำแหน่ง) จากข้อความ OCR ให้คะแนนตามคำบริบท */
+function extractAmounts(text){
+  const lines=text.replace(/\u0E4D\u0E32/g,'\u0E33').split(/\n/),out=new Map();
+  lines.forEach((raw,i)=>{
+    const L=raw.replace(/(\d)\s*([,.])\s*(\d)/g,'$1$2$3');
+    const re=/(\d{1,3}(?:,\d{3})+|\d+)\.(\d{2})(?!\d)/g;let m;
+    while((m=re.exec(L))){
+      const v=parseFloat(m[1].replace(/,/g,'')+'.'+m[2]);
+      if(!(v>0)||v>1e7)continue;
+      const ctx=(L+' '+(lines[i-1]||'')).toLowerCase();
+      let sc=1;
+      if(/จำนวน|ยอด|amount|total|บาท|thb|฿/.test(ctx))sc+=3;
+      if(/ค่าธรรมเนียม|fee|คงเหลือ|balance|available/.test(ctx))sc-=4;
+      out.set(v,Math.max(out.get(v)??-99,sc));
+    }
+  });
+  return[...out].sort((a,b)=>b[1]-a[1]||b[0]-a[0]).map(([v,s])=>({v,s}));
+}
+
+async function processSlip(b,file){
+  const box=$('#ocr');
+  let img;try{img=await loadImg(file)}catch(e){box.innerHTML=`<div class="res bad">${e.message}</div>`;return}
+  const small=toCanvas(img,1100),big=toCanvas(img,1800);
+  const blob=await new Promise(r=>small.toBlob(r,'image/jpeg',.82));
+  const hash=await hashFile(file),url=URL.createObjectURL(blob);
+  box.innerHTML=`<img class="slip" src="${url}" alt="สลิป"><div class="res warn" id="ost">⏳ กำลังอ่านยอดจากสลิป…</div>`;
+  ocrLog=m=>{const e=$('#ost');if(!e)return;
+    if(m.status==='recognizing text')e.textContent=`⏳ กำลังอ่านสลิป… ${Math.round(m.progress*100)}%`;
+    else if(/load|initializ/.test(m.status))e.textContent='⏳ กำลังเตรียมตัวอ่านสลิป (ครั้งแรกใช้เวลาสักครู่)…'};
+  let cands=[],err=null;
+  try{const w=await getWorker();const{data}=await w.recognize(big);cands=extractAmounts(data.text)}catch(e){err=e}
+  showResult(b,{blob,hash,url,cands,err});
+}
+
+function showResult(b,r){
+  const box=$('#ocr'),exp=+b.amt||0,dup=S.hashes[r.hash];
+  const match=r.cands.find(c=>Math.abs(c.v-exp)<0.005);
+  const dupMsg=dup?`<div class="res bad">⚠️ สลิปนี้เคยใช้แล้วกับ “${esc(S.bills.find(x=>x.id===dup.id)?.name||'รายการอื่น')}” (${ymLabel(dup.ym)})</div>`:'';
+  if(match&&!b.var&&!dup){
+    box.innerHTML=`<img class="slip" src="${r.url}"><div class="res ok">✅ ยอดในสลิปตรง ${money(match.v)} บาท — บันทึกชำระแล้ว</div>`;
+    return savePay(b,match.v,r.blob,r.hash,'auto').then(()=>setTimeout(()=>openPay(b.id),900));
+  }
+  const pick=match?match.v:(r.cands[0]?.v??(exp||''));
+  let msg;
+  if(r.err)msg=`<div class="res warn">อ่านสลิปอัตโนมัติไม่ได้ ${r.err.message==='net'?'(ต้องต่ออินเทอร์เน็ตในการใช้ครั้งแรก)':''} — ใส่ยอดเองด้านล่าง</div>`;
+  else if(!r.cands.length)msg=`<div class="res warn">ไม่พบยอดเงินในรูป — ตรวจว่าเป็นสลิปที่ชัด หรือใส่ยอดเอง</div>`;
+  else if(b.var)msg=`<div class="res ok">อ่านยอดได้ ${money(pick)} บาท — ตรวจสอบแล้วกดบันทึก</div>`;
+  else if(match)msg=`<div class="res ok">ยอดตรง ${money(match.v)} บาท</div>`;
+  else msg=`<div class="res bad">❌ ยอดในสลิป ${money(pick)} บาท ไม่ตรงกับยอดที่ต้องชำระ ${money(exp)} บาท</div>`;
+  box.innerHTML=`<img class="slip" src="${r.url}" data-act="view">${dupMsg}${msg}
+    ${r.cands.length>1?`<div class="mut" style="margin-top:10px">ตัวเลขที่พบในสลิป (แตะเพื่อเลือก)</div><div class="chips">${r.cands.slice(0,6).map(c=>`<button class="chip ${c.v===pick?'on':''}" data-act="chip" data-v="${c.v}">${money(c.v)}</button>`).join('')}</div>`:''}
+    <label class="f">ยอดที่ชำระจริง (บาท)</label><input id="p_amt" type="number" inputmode="decimal" step="0.01" value="${pick}">
+    <button class="btn" data-act="confirm">บันทึกชำระแล้ว</button>
+    <button class="btn sec" data-act="slip">แนบสลิปใหม่</button>`;
+  const prev=$('#sheet').onclick;
+  $('#sheet').onclick=async e=>{
+    const a=e.target.closest('[data-act]');if(!a)return;
+    if(a.dataset.act==='chip'){$('#p_amt').value=a.dataset.v;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===a));return}
+    if(a.dataset.act==='confirm'){
+      const v=parseFloat($('#p_amt').value);if(!(v>0))return toast('ใส่ยอดเงิน');
+      if(dup&&!confirm('สลิปนี้เคยใช้แล้ว ยืนยันบันทึกซ้ำ?'))return;
+      if(!b.var&&Math.abs(v-exp)>=0.005&&!confirm(`ยอด ${money(v)} ไม่ตรงกับ ${money(exp)} บาท\nยืนยันบันทึก?`))return;
+      await savePay(b,v,r.blob,dup?null:r.hash,'slip');return openPay(b.id);
+    }
+    prev(e);
+  };
+}
+
+/* ---------- ตั้งค่า ---------- */
+function openSettings(){
+  const perm=('Notification' in window)?Notification.permission:'na';
+  openSheet(`<h3>ตั้งค่า</h3>
+    <div class="sec-t" style="margin-left:0">รายการค่าใช้จ่ายทั้งหมด (${S.bills.length})</div>
+    ${S.bills.slice().sort((a,b)=>a.day-b.day).map(b=>`<button class="list-row" data-act="eb" data-id="${b.id}"><span class="ico" style="width:36px;height:36px;font-size:18px">${CATS[b.cat]?.[0]||'📌'}</span><span style="flex:1">${esc(b.name)}<br><span class="mut">ทุกวันที่ ${b.day}${b.end?' · ถึง '+ymLabel(b.end):''}${b.active===false?' · ปิดอยู่':''}</span></span><b>${b.var?'~':''}${money(b.amt)}</b></button>`).join('')||'<div class="mut">ยังไม่มีรายการ</div>'}
+    <button class="btn sec" data-act="add">+ เพิ่มรายการ</button>
+    <div class="sec-t" style="margin-left:0">การเตือน</div>
+    <label class="f">เตือนล่วงหน้ากี่วัน</label><input id="s_rem" type="number" inputmode="numeric" min="0" max="15" value="${S.set.remind}">
+    <button class="btn" data-act="ics">📅 ส่งการเตือนเข้าปฏิทิน iPhone</button>
+    <div class="hint">สร้างนัดรายเดือนพร้อมเสียงเตือนในแอปปฏิทิน (เตือนล่วงหน้า ${S.set.remind} วัน และเช้าวันครบกำหนด 09:00) — เตือนได้แม้ไม่ได้เปิดแอปนี้ ถ้าแก้ไขรายการ ให้ลบปฏิทินเดิมแล้วส่งออกใหม่</div>
+    ${perm!=='na'&&perm!=='granted'?'<button class="btn sec" data-act="perm">🔴 แสดงตัวเลขค้างจ่ายบนไอคอนแอป</button>':''}
+    <div class="sec-t" style="margin-left:0">ข้อมูล</div>
+    <button class="btn sec" data-act="exp">💾 สำรองข้อมูล (รวมสลิป)</button>
+    <button class="btn sec" data-act="imp">📂 กู้คืนจากไฟล์สำรอง</button>
+    <div class="hint">ข้อมูลและรูปสลิปเก็บในเครื่องนี้เท่านั้น ไม่ส่งขึ้นเซิร์ฟเวอร์ (ตัวอ่านสลิปทำงานในเครื่อง) ควรสำรองข้อมูลเป็นระยะ</div>
+    <button class="btn" data-act="close">เสร็จ</button>`,
+  async(act,el)=>{
+    if(act==='close'){const r=parseInt($('#s_rem').value);if(r>=0&&r<=15)S.set.remind=r;save();closeSheet();return render()}
+    if(act==='eb')return openBill(el.dataset.id);
+    if(act==='add')return openBill();
+    if(act==='perm'){await Notification.requestPermission();render();return openSettings()}
+    if(act==='ics'){const r=parseInt($('#s_rem').value);if(r>=0&&r<=15){S.set.remind=r;save()}return exportICS()}
+    if(act==='exp')return exportBackup();
+    if(act==='imp')return pickFile($('#ifile'),importBackup);
+  });
+}
+
+const icsT=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+function exportICS(){
+  const now=ymOf(new Date()),r=S.set.remind,act=S.bills.filter(b=>b.active!==false&&(!b.end||b.end>=now));
+  if(!act.length)return toast('ยังไม่มีรายการ');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BillPay//TH\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:จ่ายบิล\r\n';
+  for(const b of act){
+    const sy=b.start&&b.start>now?b.start:now,d=dueDate(sy,b.day),nx=new Date(d);nx.setDate(nx.getDate()+1);
+    const days=b.day>28?Array.from({length:b.day-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1':b.day;
+    s+=`BEGIN:VEVENT\r\nUID:${b.id}@billpay\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${ymd(d)}\r\nDTEND;VALUE=DATE:${ymd(nx)}\r\n`
+      +`RRULE:FREQ=MONTHLY;BYMONTHDAY=${days}${b.end?';UNTIL='+ymd(dueDate(b.end,b.day)):''}\r\n`
+      +`SUMMARY:${icsT('💸 จ่าย'+b.name+' '+(b.var?'~':'')+money(b.amt)+' บาท')}\r\n`
+      +(b.note?`DESCRIPTION:${icsT(b.note)}\r\n`:'')
+      +(r>0?`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${icsT('อีก '+r+' วันครบกำหนดจ่าย '+b.name)}\r\nTRIGGER:-P${r-1}DT15H\r\nEND:VALARM\r\n`:'')
+      +`BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${icsT('วันนี้ครบกำหนดจ่าย '+b.name)}\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+  }
+  s+='END:VCALENDAR\r\n';
+  download('billpay-reminders.ics','text/calendar',s);
+}
+function download(name,type,content){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function exportBackup(){
+  const slips={};
+  for(const k of await allKeys('slips')){const bl=await get('slips',k);slips[k]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)})}
+  const json=JSON.stringify({app:'billpay',v:1,at:new Date().toISOString(),state:S,slips});
+  const name=`billpay-backup-${new Date().toISOString().slice(0,10)}.json`,f=new File([json],name,{type:'application/json'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  download(name,'application/json',json);
+}
+async function importBackup(file){
+  try{
+    const d=JSON.parse(await file.text());if(d.app!=='billpay')throw 0;
+    if(!confirm('กู้คืนจะแทนที่ข้อมูลปัจจุบันทั้งหมด ยืนยัน?'))return;
+    for(const k of await allKeys('slips'))await del('slips',k);
+    for(const[k,u]of Object.entries(d.slips||{}))await put('slips',k,await (await fetch(u)).blob());
+    S=d.state;S.hashes??={};S.set??={remind:3};await save();closeSheet();render();toast('กู้คืนเรียบร้อย');
+  }catch{toast('ไฟล์สำรองไม่ถูกต้อง')}
+}
+
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+window.__test={extractAmounts,S:()=>S};
+</script>
+</body>
+</html>
